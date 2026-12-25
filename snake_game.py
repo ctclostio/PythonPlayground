@@ -174,8 +174,9 @@ def show_game_over_screen():
                     return False
     
 def game_loop():
-    # Start player in center of screen
-    player_start_pos = [WIDTH//2, HEIGHT//2]
+    # Start player in center of screen, aligned to the grid food and red snake use
+    player_start_pos = [WIDTH//2//BLOCK_SIZE * BLOCK_SIZE,
+                        HEIGHT//2//BLOCK_SIZE * BLOCK_SIZE]
     player_snake = Snake((76, 175, 80), player_start_pos)
     
     # Start red snake in corner
