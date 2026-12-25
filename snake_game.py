@@ -218,6 +218,8 @@ def game_loop():
 
         window.fill(BLACK)
         
+        player_was, red_was = player_snake.body[0], red_snake.body[0]
+
         # Update player snake
         if player_snake.move(food.position):
             food.place(player_snake.body)
@@ -226,8 +228,12 @@ def game_loop():
         # Update red snake
         update_red_snake(red_snake, player_snake)
 
+        # Meeting head-on, the two heads swap places and never share a block
+        swapped = (player_snake.body[0] == red_was and
+                   red_snake.body[0] == player_was)
+
         # Check collisions
-        if (player_snake.check_collision() or
+        if (player_snake.check_collision() or swapped or
             check_snake_collision(player_snake, red_snake)):
             if show_game_over_screen():
                 return True  # Restart game
