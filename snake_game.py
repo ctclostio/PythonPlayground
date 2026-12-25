@@ -110,9 +110,16 @@ class Snake:
 
 class Food:
     def __init__(self):
-        self.position = [random.randrange(1, (WIDTH//BLOCK_SIZE)) * BLOCK_SIZE,
-                        random.randrange(1, (HEIGHT//BLOCK_SIZE)) * BLOCK_SIZE]
+        self.place([])
         self.is_food_on_screen = True
+
+    def place(self, occupied):
+        # Pick a random spot that is not covered by the given blocks
+        while True:
+            self.position = [random.randrange(1, (WIDTH//BLOCK_SIZE)) * BLOCK_SIZE,
+                            random.randrange(1, (HEIGHT//BLOCK_SIZE)) * BLOCK_SIZE]
+            if self.position not in occupied:
+                return
 
     def draw(self):
         pygame.draw.rect(window, (255, 193, 7), pygame.Rect(
@@ -213,8 +220,7 @@ def game_loop():
         
         # Update player snake
         if player_snake.move(food.position):
-            food.position = [random.randrange(1, (WIDTH//BLOCK_SIZE)) * BLOCK_SIZE,
-                           random.randrange(1, (HEIGHT//BLOCK_SIZE)) * BLOCK_SIZE]
+            food.place(player_snake.body)
             SPEED += 0.5
 
         # Update red snake
