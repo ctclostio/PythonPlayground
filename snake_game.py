@@ -252,6 +252,9 @@ def game_loop():
         if player_snake.insult:
             text = font.render(player_snake.insult, True, WHITE)
             window.blit(text, (player_snake.body[0][0], player_snake.body[0][1] - 15))
+            player_snake.insult_cooldown -= 1
+            if player_snake.insult_cooldown <= 0:
+                player_snake.insult = ""
 
         pygame.display.update()
         clock.tick(SPEED)
