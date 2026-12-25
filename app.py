@@ -2,10 +2,15 @@ from flask import Flask, render_template
 import subprocess
 import sys
 import os
+import threading
 
 app = Flask(__name__)
 
 SNAKE_GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'snake_game.py')
+
+# The running game, so that a refresh or second click doesn't open another window
+snake_process = None
+snake_lock = threading.Lock()
 
 @app.route('/')
 def index():
@@ -13,11 +18,15 @@ def index():
 
 @app.route('/snake')
 def snake():
+    global snake_process
+
     # Get the Python executable path
     python_exe = sys.executable
     
-    # Launch snake game in a new process
-    subprocess.Popen([python_exe, SNAKE_GAME])
+    # Launch snake game in a new process, unless one is still open
+    with snake_lock:
+        if snake_process is None or snake_process.poll() is not None:
+            snake_process = subprocess.Popen([python_exe, SNAKE_GAME])
     
     # Return a simple page indicating the game has been launched
     return """
@@ -46,7 +55,7 @@ def snake():
     <body>
         <div class="message">
             <h2>Snake Game Launched!</h2>
-            <p>The game window should open shortly...</p>
+            <p>The game opens in its own window. If it is already running, switch to that window.</p>
             <p><a href="/">Return to Home</a></p>
         </div>
     </body>
