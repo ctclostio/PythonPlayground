@@ -5,6 +5,8 @@ import os
 
 app = Flask(__name__)
 
+SNAKE_GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'snake_game.py')
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -15,7 +17,7 @@ def snake():
     python_exe = sys.executable
     
     # Launch snake game in a new process
-    subprocess.Popen([python_exe, 'snake_game.py'])
+    subprocess.Popen([python_exe, SNAKE_GAME])
     
     # Return a simple page indicating the game has been launched
     return """
