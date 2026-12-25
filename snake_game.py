@@ -267,7 +267,7 @@ def update_red_snake(red_snake, player_snake):
             red_snake.change_direction(direction)
 
     # Move red snake
-    red_snake.move([0, 0])  # Pass dummy food position
+    red_snake.move(None)  # Red snake never eats
     
     # Update insult
     if red_snake.insult_cooldown <= 0:
