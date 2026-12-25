@@ -251,6 +251,21 @@ def update_red_snake(red_snake, player_snake):
     if random.random() < 0.1:  # 10% chance to change direction
         red_snake.change_direction(random.choice(['UP', 'DOWN', 'LEFT', 'RIGHT']))
     
+    # Keep red snake within bounds: turn if the next step would leave the screen
+    x, y = red_snake.body[0]
+    safe = []
+    if y > 0:
+        safe.append('UP')
+    if y < HEIGHT - BLOCK_SIZE:
+        safe.append('DOWN')
+    if x > 0:
+        safe.append('LEFT')
+    if x < WIDTH - BLOCK_SIZE:
+        safe.append('RIGHT')
+    if red_snake.change_to not in safe:
+        for direction in random.sample(safe, len(safe)):
+            red_snake.change_direction(direction)
+
     # Move red snake
     red_snake.move([0, 0])  # Pass dummy food position
     
@@ -266,11 +281,6 @@ def update_red_snake(red_snake, player_snake):
         red_snake.insult_cooldown = 100
     else:
         red_snake.insult_cooldown -= 1
-
-    # Keep red snake within bounds
-    if (red_snake.body[0][0] >= WIDTH or red_snake.body[0][0] < 0 or
-        red_snake.body[0][1] >= HEIGHT or red_snake.body[0][1] < 0):
-        red_snake.change_direction(random.choice(['UP', 'DOWN', 'LEFT', 'RIGHT']))
 
 def check_snake_collision(snake1, snake2):
     # Check if snake1 collides with snake2
