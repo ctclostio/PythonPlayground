@@ -34,16 +34,18 @@ class Snake:
         self.insult_cooldown = 0
 
     def change_direction(self, new_dir):
+        # Takes effect on the next move, so self.direction is always the last step taken
         if new_dir == 'RIGHT' and not self.direction == 'LEFT':
-            self.direction = 'RIGHT'
+            self.change_to = 'RIGHT'
         if new_dir == 'LEFT' and not self.direction == 'RIGHT':
-            self.direction = 'LEFT'
+            self.change_to = 'LEFT'
         if new_dir == 'UP' and not self.direction == 'DOWN':
-            self.direction = 'UP'
+            self.change_to = 'UP'
         if new_dir == 'DOWN' and not self.direction == 'UP':
-            self.direction = 'DOWN'
+            self.change_to = 'DOWN'
 
     def move(self, food_pos):
+        self.direction = self.change_to
         if self.direction == 'RIGHT':
             self.body.insert(0, [self.body[0][0] + BLOCK_SIZE, self.body[0][1]])
         if self.direction == 'LEFT':
