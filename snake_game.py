@@ -181,6 +181,7 @@ def show_game_over_screen():
                     return True
                 if event.key == pygame.K_ESCAPE:
                     return False
+        clock.tick(30)
     
 def game_loop():
     # Start player in center of screen, aligned to the grid food and red snake use
