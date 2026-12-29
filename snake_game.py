@@ -34,16 +34,18 @@ class Snake:
         self.insult_cooldown = 0
 
     def change_direction(self, new_dir):
+        # Takes effect on the next move, so self.direction is always the last step taken
         if new_dir == 'RIGHT' and not self.direction == 'LEFT':
-            self.direction = 'RIGHT'
+            self.change_to = 'RIGHT'
         if new_dir == 'LEFT' and not self.direction == 'RIGHT':
-            self.direction = 'LEFT'
+            self.change_to = 'LEFT'
         if new_dir == 'UP' and not self.direction == 'DOWN':
-            self.direction = 'UP'
+            self.change_to = 'UP'
         if new_dir == 'DOWN' and not self.direction == 'UP':
-            self.direction = 'DOWN'
+            self.change_to = 'DOWN'
 
     def move(self, food_pos):
+        self.direction = self.change_to
         if self.direction == 'RIGHT':
             self.body.insert(0, [self.body[0][0] + BLOCK_SIZE, self.body[0][1]])
         if self.direction == 'LEFT':
@@ -108,9 +110,16 @@ class Snake:
 
 class Food:
     def __init__(self):
-        self.position = [random.randrange(1, (WIDTH//BLOCK_SIZE)) * BLOCK_SIZE,
-                        random.randrange(1, (HEIGHT//BLOCK_SIZE)) * BLOCK_SIZE]
+        self.place([])
         self.is_food_on_screen = True
+
+    def place(self, occupied):
+        # Pick a random spot that is not covered by the given blocks
+        while True:
+            self.position = [random.randrange(1, (WIDTH//BLOCK_SIZE)) * BLOCK_SIZE,
+                            random.randrange(1, (HEIGHT//BLOCK_SIZE)) * BLOCK_SIZE]
+            if self.position not in occupied:
+                return
 
     def draw(self):
         pygame.draw.rect(window, (255, 193, 7), pygame.Rect(
@@ -172,10 +181,12 @@ def show_game_over_screen():
                     return True
                 if event.key == pygame.K_ESCAPE:
                     return False
+        clock.tick(30)
     
 def game_loop():
-    # Start player in center of screen
-    player_start_pos = [WIDTH//2, HEIGHT//2]
+    # Start player in center of screen, aligned to the grid food and red snake use
+    player_start_pos = [WIDTH//2//BLOCK_SIZE * BLOCK_SIZE,
+                        HEIGHT//2//BLOCK_SIZE * BLOCK_SIZE]
     player_snake = Snake((76, 175, 80), player_start_pos)
     
     # Start red snake in corner
@@ -208,17 +219,22 @@ def game_loop():
 
         window.fill(BLACK)
         
+        player_was, red_was = player_snake.body[0], red_snake.body[0]
+
         # Update player snake
         if player_snake.move(food.position):
-            food.position = [random.randrange(1, (WIDTH//BLOCK_SIZE)) * BLOCK_SIZE,
-                           random.randrange(1, (HEIGHT//BLOCK_SIZE)) * BLOCK_SIZE]
+            food.place(player_snake.body)
             SPEED += 0.5
 
         # Update red snake
         update_red_snake(red_snake, player_snake)
 
+        # Meeting head-on, the two heads swap places and never share a block
+        swapped = (player_snake.body[0] == red_was and
+                   red_snake.body[0] == player_was)
+
         # Check collisions
-        if (player_snake.check_collision() or
+        if (player_snake.check_collision() or swapped or
             check_snake_collision(player_snake, red_snake)):
             if show_game_over_screen():
                 return True  # Restart game
@@ -237,6 +253,9 @@ def game_loop():
         if player_snake.insult:
             text = font.render(player_snake.insult, True, WHITE)
             window.blit(text, (player_snake.body[0][0], player_snake.body[0][1] - 15))
+            player_snake.insult_cooldown -= 1
+            if player_snake.insult_cooldown <= 0:
+                player_snake.insult = ""
 
         pygame.display.update()
         clock.tick(SPEED)
@@ -248,8 +267,23 @@ def update_red_snake(red_snake, player_snake):
     if random.random() < 0.1:  # 10% chance to change direction
         red_snake.change_direction(random.choice(['UP', 'DOWN', 'LEFT', 'RIGHT']))
     
+    # Keep red snake within bounds: turn if the next step would leave the screen
+    x, y = red_snake.body[0]
+    safe = []
+    if y > 0:
+        safe.append('UP')
+    if y < HEIGHT - BLOCK_SIZE:
+        safe.append('DOWN')
+    if x > 0:
+        safe.append('LEFT')
+    if x < WIDTH - BLOCK_SIZE:
+        safe.append('RIGHT')
+    if red_snake.change_to not in safe:
+        for direction in random.sample(safe, len(safe)):
+            red_snake.change_direction(direction)
+
     # Move red snake
-    red_snake.move([0, 0])  # Pass dummy food position
+    red_snake.move(None)  # Red snake never eats
     
     # Update insult
     if red_snake.insult_cooldown <= 0:
@@ -263,11 +297,6 @@ def update_red_snake(red_snake, player_snake):
         red_snake.insult_cooldown = 100
     else:
         red_snake.insult_cooldown -= 1
-
-    # Keep red snake within bounds
-    if (red_snake.body[0][0] >= WIDTH or red_snake.body[0][0] < 0 or
-        red_snake.body[0][1] >= HEIGHT or red_snake.body[0][1] < 0):
-        red_snake.change_direction(random.choice(['UP', 'DOWN', 'LEFT', 'RIGHT']))
 
 def check_snake_collision(snake1, snake2):
     # Check if snake1 collides with snake2
